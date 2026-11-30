@@ -79,6 +79,26 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q                                         # testes, sem rede
 ```
 
+## Atualizar os dados com um comando
+O script `atualizar.sh` faz a coleta, valida, gera o site e pergunta antes de publicar.
+
+1. Na primeira vez, prepare o ambiente:
+   ```bash
+   python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+   ```
+2. Rode a coleta automática:
+   ```bash
+   ./atualizar.sh
+   ```
+   O script baixa os Dados Abertos, com no máximo 1 requisição a cada 3 s, e valida tudo antes de gravar em `dados/`.
+3. Leia o resultado:
+   - **"Sem novidades"**: a Câmara não publicou nada novo. Não há o que fazer.
+   - **Lista de alterações em `dados/`**: o site foi gerado em `_site/`. Para conferir, rode `.venv/bin/python -m http.server -d _site 8000 --bind 127.0.0.1` e abra http://localhost:8000.
+   - **"A Câmara bloqueou a coleta automática"**: siga a atualização manual abaixo. Não tente de novo logo em seguida nem troque de rede ou de User-Agent.
+   - **"COLETA NÃO PUBLICADA"** por outro motivo: algum dado veio estranho. `dados/` não muda e o site continua com a última versão boa.
+4. Responda `s` à pergunta final para fazer commit e push de `dados/`. Qualquer outra resposta deixa as alterações só na sua máquina.
+5. O site só é publicado quando o push vai para o `main`. O script avisa se você estiver em outro ramo.
+
 ## Atualização manual (enquanto a coleta automática estiver bloqueada)
 1. No navegador, abra https://camara.joinville.br/DadosAbertos e baixe para a pasta `cache_local/`, **com estes nomes exatos**:
    - `dados-abertos.json`: o índice; abra o link do índice e use "Salvar como"
@@ -86,11 +106,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
    - `documentos-2025.csv` e `documentos-2026.csv`
 2. Rode:
    ```bash
-   .venv/bin/python -m mandatos.coletar --local cache_local   # valida; o "coletado em" é a hora do download
+   ./atualizar.sh --manual   # valida sem rede; o "coletado em" é a hora do download
+   ```
+   O script segue os mesmos passos da coleta automática (3 a 5 acima). Ele recusa arquivos baixados antes da última coleta, para o "coletado em" não voltar no tempo. Sem o script, o equivalente é:
+   ```bash
+   .venv/bin/python -m mandatos.coletar --local cache_local
    .venv/bin/python -m mandatos.site                         # opcional: conferir em localhost antes de publicar
    git add dados/ && git commit -m "dados: atualização manual de AAAA-MM-DD" && git push
    ```
-3. O push dispara o workflow, que testa, gera e publica o site.
+3. O push no `main` dispara o workflow, que testa, gera e publica o site.
 
 ## Fotos dos vereadores (uma vez por eleição)
 As fotos vêm dos [Dados Abertos do TSE](https://dadosabertos.tse.jus.br/dataset/candidatos-2024) (Eleições 2024, licença Creative Commons Atribuição), não do site da Câmara. Baixe para `cache_local/tse/` o [`consulta_cand_2024.zip`](https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip) e o [`foto_cand2024_SC_div.zip`](https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes2024/fotos/foto_cand2024_SC_div.zip) (~550 MB) e rode:
