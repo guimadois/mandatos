@@ -170,6 +170,11 @@ main .miolo>section>h2,main .categorias>section>h2{border-left:5px solid var(--d
 main .miolo>details>summary{cursor:pointer}
 main .miolo>details{padding-block:18px}
 @media (max-width:600px){main .miolo>section,main .miolo>.categorias{padding-block:26px}}
+/* #26: área de toque de pelo menos 24 px nos links soltos; foco visível também em botões e listas que abrem */
+nav.menu a,.marca,.mais,.ficha h3 a,.contagens a.n,.total a,.props .tit,.props .det a,.metodo a,.paginacao a,.bloco>.apoio:first-child>a{display:inline-block;min-height:24px;line-height:24px}
+.total a.n{line-height:1.1}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:1px solid var(--suave);border-radius:8px;background:var(--papel);color:var(--destaque);align-self:flex-start;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--destaque);outline-offset:2px;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
