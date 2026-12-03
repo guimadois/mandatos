@@ -36,7 +36,7 @@ Verdict: **GO WITH RESTRICTIONS**. The full report (in Portuguese) is in [`poc/r
 ### Key decisions
 | Decision | Why |
 |---|---|
-| **Single source: the Open Data files** (4 requests/day) | It is the authorized channel. Scraping HTML goes against `robots.txt` and had already been blocked. |
+| **Base: the Open Data files** (4 requests/day) | It is the authorized channel. Summaries come from HTML in small manual batches, against `robots.txt`: the author's decision on Dec 2, 2026. |
 | **Ship without bill summaries** | Better to publish less data with certainty than more data in an unsustainable way. The summaries will be requested from the Council. |
 | **Validate before publishing** | If the source format changes or a file arrives incomplete (columns, counts, dates, URLs, a drop above 10%), nothing is published and the site keeps the last good version. |
 | **Static site + JSON versioned in git** | Zero hosting cost and minimal maintenance. Git history doubles as a data audit trail. |
@@ -58,12 +58,12 @@ GitHub Actions runs the whole pipeline daily at 04:30 local time, after the Coun
 
 ### Known limitations
 - No bill summaries yet, so categories rely on the official document type only, and motions still mix tributes with protests.
-- Attendance and roll-call votes exist on the Council website, but only as HTML. They wait for authorization or for inclusion in the Open Data files.
-- **Automated collection is currently blocked.** Since the PoC, the Council requires a CAPTCHA even to download the Open Data files, including from GitHub Actions. The bot tries once a day, stops at the CAPTCHA without bypassing it, and keeps the site on the last good data (2026 CSV, from Nov 25, 2026). The issue will be raised with the Council's ombudsman.
+- Attendance and roll-call votes exist on the Council website, but only as HTML. They are not collected yet.
+- **Automated collection is currently blocked.** Since the PoC, the Council requires a CAPTCHA even to download the Open Data files, including from GitHub Actions. The bot tries once a day, stops at the CAPTCHA without bypassing it, and keeps the site on the last good data (2026 CSV, from Nov 25, 2026).
 
 ### Roadmap
-1. Formal request to the Council's ombudsman: authorization for the bot, plus bill summaries, attendance and votes in the Open Data files.
-2. Phase 1 complete: 30 days stable in production and, once authorized, attendance and votes.
+1. Read bill summaries from the official HTML, in manual batches of up to 30 pages (`python -m mandatos.ementas`). `robots.txt` disallows bots there and the Council has not authorized it: this is the author's decision. The bot identifies itself, waits 3 s between pages and stops at any block or CAPTCHA.
+2. Phase 1 complete: 30 days stable in production and attendance and votes.
 3. Expansion: a reusable feasibility playbook for other cities in Santa Catarina, then state and federal legislators, whose official APIs already publish roll-call votes.
 
 ## Stack

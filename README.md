@@ -36,8 +36,8 @@ Veredito: **GO COM RESTRIÇÕES**. O relatório completo está em [`poc/relatori
 ### Decisões
 | Decisão | Por quê |
 |---|---|
-| **Fonte única: Dados Abertos** (4 requisições/dia) | É o canal autorizado. Coletar HTML fere o `robots.txt` e já foi bloqueado. |
-| **Lançar sem ementa** | Melhor publicar menos dado com certeza do que mais dado de forma insustentável. A ementa será pedida à Câmara. |
+| **Base: Dados Abertos** (4 requisições/dia) | É o canal autorizado. A ementa vem do HTML, em lotes manuais, contra o `robots.txt`: decisão do autor em 02/12/2026. |
+| **Lançar sem ementa** | Melhor publicar menos dado com certeza do que mais dado de forma insustentável. |
 | **Validar antes de publicar** | Se a Câmara mudar o formato ou o arquivo vier incompleto (colunas, contagem, datas, URLs, queda >10%), nada é publicado e o site fica com a última versão boa. |
 | **Site estático + JSON versionado no git** | Custo zero e quase nenhuma manutenção. O histórico do git vira auditoria dos dados. |
 | **Nunca deduzir campos** | O CSV lista partidos como histórico ("PL, PROS"), não como partido atual, e lista titulares sem indicar licença. O site mostra exatamente isso, com o rótulo certo. |
@@ -58,12 +58,12 @@ O GitHub Actions roda tudo diariamente às 04:30, depois que a Câmara regera os
 
 ### Limitações conhecidas
 - Sem ementa: os grupos são definidos só pelo tipo do documento, e as moções ainda não separam homenagem de repúdio.
-- Presença e votos nominais existem no site da Câmara, mas só em HTML. Aguardam autorização ou inclusão nos Dados Abertos.
-- **Hoje a coleta automática está bloqueada.** Desde a PoC, a Câmara exige CAPTCHA até para baixar os Dados Abertos, inclusive a partir do GitHub Actions. O robô tenta 1 vez por dia, para no CAPTCHA sem contornar e mantém o site com os últimos dados bons (CSV de 2026, de 25/11/2026). O caso será levado à Ouvidoria/SIC.
+- Presença e votos nominais existem no site da Câmara, mas só em HTML. Ainda não são coletados.
+- **Hoje a coleta automática está bloqueada.** Desde a PoC, a Câmara exige CAPTCHA até para baixar os Dados Abertos, inclusive a partir do GitHub Actions. O robô tenta 1 vez por dia, para no CAPTCHA sem contornar e mantém o site com os últimos dados bons (CSV de 2026, de 25/11/2026).
 
 ### Próximos passos
-1. Pedido à Ouvidoria/SIC da Câmara: autorização para o robô e inclusão de ementa, presença e votos nos Dados Abertos.
-2. Fase 1 completa: 30 dias estável em produção e, quando autorizado, presença e votos.
+1. Ler ementas no HTML oficial, em lotes manuais de até 30 páginas (`python -m mandatos.ementas`). O `robots.txt` proíbe robôs nessas páginas e a Câmara não autorizou: é decisão do autor. O robô se identifica, espera 3 s entre páginas e para em qualquer bloqueio ou CAPTCHA.
+2. Fase 1 completa: 30 dias estável em produção e presença e votos.
 3. Expansão: roteiro de viabilidade reaproveitável para outras cidades de SC, depois deputados estaduais, federais e senadores, cujas APIs oficiais já publicam votações nominais.
 
 ---

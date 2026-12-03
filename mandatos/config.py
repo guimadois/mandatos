@@ -15,10 +15,11 @@ BASE = "https://camara.joinville.br"
 INDICE_DADOS_ABERTOS = f"{BASE}/DadosAbertos/download/dados-abertos.json"
 DOMINIO_PERMITIDO = "camara.joinville.br"
 
-USER_AGENT = "mandatos-bot/0.2 (projeto pessoal de transparência legislativa; coleta só dos Dados Abertos)"
+USER_AGENT = "mandatos-bot/0.3 (projeto pessoal de transparência legislativa)"
 INTERVALO_S = 3.0        # no máximo 1 requisição a cada 3 s
 TIMEOUT_S = 60           # os CSVs anuais têm até ~8 MB
 MAX_RETENTATIVAS = 2
+EMENTAS_POR_EXECUCAO = 30  # páginas HTML por vez; na PoC o CAPTCHA veio após ~98 requisições
 
 TZ = ZoneInfo("America/Sao_Paulo")
 
