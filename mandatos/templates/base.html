@@ -22,7 +22,7 @@
 <style>
 /* Layout: coluna única de leitura no celular; fichas em grade no desktop. Fundo branco, uma cor de destaque. */
 :root{
-  --papel:#ffffff; --tinta:#17222c; --suave:#5a6874; --linha:#e2e7eb; --fundo-suave:#f3f6f8;
+  --papel:#ffffff; --tinta:#17222c; --suave:#5a6874; --linha:#e2e7eb; --fundo-suave:#f3f6f8; --faixa:#eef2f5; --divisa:#b9c5ce;
   --destaque:#0a5a8c; --destaque-suave:#e6f0f7;
   --c-melhorias:#2f7d4f; --c-perguntas:#a35d00; --c-leis:#0a5a8c; --c-mocoes:#8a4fa8; --c-requerimentos:#5a6874;
   --texto:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -48,8 +48,8 @@ nav.menu a:hover{text-decoration:underline}
 .pular:focus{top:12px}
 main:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-main{padding-block:28px 56px}
-main .miolo{display:flex;flex-direction:column;gap:36px}
+main{padding-block:0}
+main .miolo{display:flex;flex-direction:column}
 h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
 h1{font-size:clamp(1.6rem,5vw,2.2rem);letter-spacing:-.02em}
 h2{font-size:1.3rem}
@@ -153,6 +153,23 @@ ul.lista{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;
 .conferido.velho{background:#fff6e5;color:#7a4a00}
 footer.rodape{border-top:1px solid var(--linha);background:var(--fundo-suave)}
 footer.rodape .miolo{padding-block:22px;display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--suave)}
+/* #34: seções. Faixa de fundo alternada e linha divisória, as duas de borda a borda; título com marcador.
+   A faixa usa sombra recortada, que não cria rolagem horizontal. Dentro da faixa cinza, as caixas ficam brancas. */
+main .miolo>section,main .miolo>.categorias,main .miolo>details{position:relative;padding-block:32px}
+main .miolo>section:nth-of-type(even){--fundo-suave:#ffffff;--linha:#cfd8df;background:var(--faixa);box-shadow:0 0 0 100vmax var(--faixa);clip-path:inset(0 -100vmax)}
+main .miolo>section+*::before,main .miolo>details+details::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--divisa);box-shadow:0 0 0 100vmax var(--divisa);clip-path:inset(0 -100vmax)}
+main .miolo>section>h2,main .categorias>section>h2{border-left:5px solid var(--destaque);padding-left:12px;font-size:1.45rem}
+.categorias>section+section{border-top:1px solid var(--divisa);padding-top:32px}
+.categorias.com-abas>section{border-top:0;padding-top:0}
+.filtros{border:1px solid var(--suave);border-radius:10px;padding:14px 16px;background:var(--papel)}
+.filtros>div{flex:0 1 auto;max-width:100%}
+.filtros input,.filtros select{max-width:100%}
+.aviso{border:1px solid var(--destaque);border-left-width:5px}
+.aviso,.subsidio{max-width:66ch}
+.total,.ficha,.resumo-vereador a:not([aria-selected="true"]),.abas a:not([aria-current="page"]){background:var(--papel)}
+main .miolo>details>summary{cursor:pointer}
+main .miolo>details{padding-block:18px}
+@media (max-width:600px){main .miolo>section,main .miolo>.categorias{padding-block:26px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>

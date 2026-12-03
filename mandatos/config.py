@@ -103,7 +103,7 @@ CATEGORIAS = [
         "chave": "mocoes",
         "nome": "Moções",
         "explicacao": "Manifestações da Câmara: na maioria homenagens e parabéns, mas também apoio, "
-                      "pesar ou repúdio. Sem a ementa no dado aberto, ainda não dá para separar.",
+                      "pesar ou repúdio. Só as que já têm a ementa lida podem ser separadas por tipo.",
         "subtipos": ["Moção"],
     },
     {
