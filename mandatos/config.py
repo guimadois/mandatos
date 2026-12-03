@@ -123,3 +123,43 @@ QUEDA_MAXIMA = 0.10      # se um ano perder mais de 10% das proposições de um 
 
 # Canal de correção (preencher antes de publicar o site)
 CONTATO_CORRECAO = "https://github.com/guimadois/mandatos/issues"
+
+# Bairros (#12): tabela 3.2 (p. 15) de "Joinville Cidade em Dados 2023 – Ambiente Construído", da Prefeitura.
+# O documento informa 43 bairros; a tabela inclui as duas zonas industriais.
+BAIRROS_FONTE = ("https://www.joinville.sc.gov.br/wp-content/uploads/2023/12/"
+                 "Joinville-Cidade-Dados-2023-%E2%80%93-Ambiente-Construido.pdf#page=15")
+BAIRROS = ["Adhemar Garcia", "América", "Anita Garibaldi", "Atiradores", "Aventureiro", "Boa Vista", "Boehmerwald",
+           "Bom Retiro", "Bucarein", "Centro", "Comasa", "Costa e Silva", "Dona Francisca", "Espinheiros", "Fátima",
+           "Floresta", "Glória", "Guanabara", "Iririú", "Itaum", "Itinga", "Jardim Iririú", "Jardim Paraíso",
+           "Jardim Sofia", "Jarivatuba", "João Costa", "Morro do Meio", "Nova Brasília", "Paranaguamirim",
+           "Parque Guarani", "Petrópolis", "Pirabeiraba", "Profipo", "Rio Bonito", "Saguaçu", "Santa Catarina",
+           "Santo Antônio", "São Marcos", "Ulysses Guimarães", "Vila Cubatão", "Vila Nova", "Zona Industrial Norte",
+           "Zona Industrial Tupy"]
+
+# Temas dos pedidos (#14): vale o primeiro da lista com alguma expressão na ementa (início de palavra, sem acentos).
+TEMAS = [
+    {"chave": "buracos", "nome": "Buracos na rua", "expressoes": ["tapa-buraco", "tapa buraco", "esburac"]},
+    {"chave": "rua-sem-asfalto", "nome": "Manutenção de rua sem asfalto",
+     "expressoes": ["ensaibramento", "patrolamento", "macadam"]},
+    {"chave": "asfalto", "nome": "Asfalto e pavimentação",
+     "expressoes": ["recapeamento", "fresagem", "pavimentação", "asfalt"]},
+    {"chave": "limpeza", "nome": "Roçada, limpeza e entulho",
+     "expressoes": ["roçada", "limpeza", "entulho", "capina"]},
+    {"chave": "arvores", "nome": "Poda e árvores", "expressoes": ["poda", "árvore"]},
+    {"chave": "iluminacao", "nome": "Iluminação", "expressoes": ["iluminação", "lâmpada", "luminária"]},
+    {"chave": "drenagem", "nome": "Drenagem e esgoto",
+     "expressoes": ["drenagem", "boca de lobo", "bocas de lobo", "tubulação", "alagamento", "esgoto", "erosão"]},
+    {"chave": "transito", "nome": "Trânsito e sinalização",
+     "expressoes": ["sinalização", "semáforo", "semafóric", "lombada", "lombo faixa", "faixa elevada",
+                    "faixa de pedestre", "terceira pista", "estacionamento"]},
+    {"chave": "calcadas", "nome": "Calçadas", "expressoes": ["calçada", "passeio público"]},
+]
+
+# Moções (#15): o verbo em maiúsculas que a própria Câmara usa na ementa.
+TIPOS_MOCAO = [
+    {"chave": "homenagem", "nome": "Homenagem", "verbos": ["PARABENIZA", "APLAUDE", "HOMENAGEIA", "CONGRATULA"]},
+    {"chave": "apelo", "nome": "Apelo", "verbos": ["APELA"]},
+    {"chave": "apoio", "nome": "Apoio", "verbos": ["APOIA"]},
+    {"chave": "pesar", "nome": "Pesar", "verbos": ["PESAR"]},
+    {"chave": "repudio", "nome": "Repúdio", "verbos": ["REPUDIA", "REPÚDIO"]},
+]

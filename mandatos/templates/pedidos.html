@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% if total_paginas > 1 %} (página {{ pagina }}){% endif %} · {{ nome_site }}{% endblock %}
+{% block conteudo %}
+<section class="bloco">
+  <p class="apoio"><a href="{{ voltar }}">Voltar</a></p>
+  <h1>{{ titulo }}</h1>
+  {% if "mocao" in caminho %}<div class="aviso"><p><strong>Classificação automática e parcial:</strong> {{ mocoes_lidas|milhar }} de {{ mocoes_total|milhar }} moções têm ementa lida. <a href="{{ raiz }}como-funciona.html#classificacao">Veja as regras</a>.</p></div>
+  {% else %}{% include "_aviso_parcial.html" %}{% endif %}
+  <p class="num">{{ total_itens|milhar }} {{ "documento" if total_itens == 1 else "documentos" }}, do mais recente para o mais antigo.</p>
+</section>
+<section class="categoria">
+  {% if itens %}<ul class="props">{% for p in itens %}{% include "_proposicao.html" %}{% endfor %}</ul>{% else %}<p>Nenhum entre os já lidos.</p>{% endif %}
+  {% include "_paginacao.html" %}
+</section>
+{% endblock %}

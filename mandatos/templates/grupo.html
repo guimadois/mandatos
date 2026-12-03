@@ -6,6 +6,10 @@
   <p class="apoio"><a href="../index.html">Início</a> › {{ c.nome }}</p>
   <h1><span class="ponto {{ c.chave }}" aria-hidden="true"></span> {{ c.nome }} na Câmara de Joinville</h1>
   <p>{{ c.explicacao }}</p>
+  {% if c.chave == "mocoes" %}
+  <p class="apoio">Tipo, por <a href="../como-funciona.html#classificacao">classificação automática</a> ({{ mocoes_lidas|milhar }} de {{ mocoes_total|milhar }} moções com ementa lida):</p>
+  <ul class="resumo-vereador">{% for t in mocoes %}<li><a href="../mocao/{{ t.chave }}.html">{{ t.nome }} <b>{{ t.itens|length|milhar }}</b></a></li>{% endfor %}</ul>
+  {% endif %}
   <nav class="abas" aria-label="Filtrar por ano">
     {% for a in abas %}<a href="{{ a.arquivo }}"{% if a.arquivo == aba.arquivo %} aria-current="page"{% endif %}>{{ a.rotulo }} <span class="num">{{ a.total|milhar }}</span></a>{% endfor %}
   </nav>

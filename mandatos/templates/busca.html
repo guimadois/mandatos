@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Busca por bairro ou rua · {{ nome_site }}{% endblock %}
+{% block conteudo %}
+<section class="bloco">
+  <h1>O que pediram para o seu bairro ou rua</h1>
+  {% include "_aviso_parcial.html" %}
+  <form class="filtros" role="search" id="form-busca" hidden>
+    <div><label for="q">Bairro ou rua <span class="apoio">(vazio mostra a cidade inteira)</span></label>
+    <input id="q" name="q" type="search" autocomplete="off"></div>
+    <p class="apoio" id="status" aria-live="polite"></p>
+  </form>
+  <ul class="props" id="resultados" hidden></ul>
+  <button type="button" id="mais" hidden>Mostrar mais</button>
+</section>
+<section class="bloco">
+  <h2>Bairros citados</h2>
+  <p class="apoio">Ordem alfabética. Um pedido pode citar mais de um bairro; {{ pedidos.sem_bairro|milhar }} não {{ "cita" if pedidos.sem_bairro == 1 else "citam" }} bairro reconhecido.</p>
+  <ul class="resumo-vereador">{% for b in pedidos.bairros if b["itens"] %}<li><a href="bairro/{{ b.slug }}.html">{{ b.nome }} <b>{{ b["itens"]|length|milhar }}</b></a></li>{% endfor %}</ul>
+</section>
+<section class="bloco">
+  <h2>Temas</h2>
+  <ul class="resumo-vereador">{% for t in pedidos.temas if t["itens"] %}<li><a href="tema/{{ t.chave }}.html">{{ t.nome }} <b>{{ t["itens"]|length|milhar }}</b></a></li>{% endfor %}<li><a href="tema/sem-tema.html">Não identificado <b>{{ pedidos.sem_tema|length|milhar }}</b></a></li></ul>
+  <a class="mais" href="repetidos.html">Ruas com pedidos repetidos</a>
+</section>
+<script>
+(function(){
+  var f=document.getElementById("form-busca"),q=document.getElementById("q"),ul=document.getElementById("resultados"),
+      st=document.getElementById("status"),mais=document.getElementById("mais"),dados=[],achados=[],n=0;
+  function norm(s){return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();}
+  function el(tag,txt,cls){var x=document.createElement(tag);if(txt)x.textContent=txt;if(cls)x.className=cls;return x;}
+  function mostra(){
+    achados.slice(n,n+50).forEach(function(p){
+      var li=el("li"),a=el("a",p.t,"tit"),d=el("span","","det");a.href=p.u;a.rel="noopener";
+      li.appendChild(a);li.appendChild(el("span","Ementa: "+p.e,"ementa"));
+      d.appendChild(el("span",p.d));if(p.s)d.appendChild(el("span","Situação na Câmara: "+p.s));
+      d.appendChild(el("span",(p.a.length>1?"Autores: ":"Autoria: ")+p.a.join(", ")));li.appendChild(d);ul.appendChild(li);
+    });
+    n=Math.min(n+50,achados.length);mais.hidden=n>=achados.length;
+  }
+  function busca(){
+    var k=norm(q.value),exato=dados.some(function(p){return p.b.some(function(b){return norm(b)===k;});});
+    achados=dados.filter(function(p){
+      if(!k) return true;
+      if(exato) return p.b.some(function(b){return norm(b)===k;});
+      return p.b.concat(p.r).some(function(x){return norm(x).indexOf(k)>=0;});
+    });
+    ul.textContent="";n=0;st.textContent=achados.length?achados.length+(achados.length===1?" pedido":" pedidos"):"Nenhum entre os pedidos já lidos.";mostra();
+  }
+  fetch("busca.json").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    dados=d;f.hidden=false;ul.hidden=false;q.addEventListener("input",busca);mais.addEventListener("click",mostra);
+    f.addEventListener("submit",function(e){e.preventDefault();});busca();
+  }).catch(function(){});
+})();
+</script>
+{% endblock %}

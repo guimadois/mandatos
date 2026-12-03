@@ -57,7 +57,7 @@ O GitHub Actions roda tudo diariamente às 04:30, depois que a Câmara regera os
 22 vereadores titulares e 10.340 proposições: 8.789 indicações, 1.029 moções, 276 projetos, 163 requerimentos e 83 pedidos de informação.
 
 ### Limitações conhecidas
-- Sem ementa: os grupos são definidos só pelo tipo do documento, e as moções ainda não separam homenagem de repúdio.
+- Poucas ementas lidas (120 em 02/12/2026): busca por bairro ou rua, temas, ruas repetidas e tipos de moção só cobrem essas. Regras automáticas em "Como funciona".
 - Presença e votos nominais existem no site da Câmara, mas só em HTML. Ainda não são coletados.
 - **Hoje a coleta automática está bloqueada.** Desde a PoC, a Câmara exige CAPTCHA até para baixar os Dados Abertos, inclusive a partir do GitHub Actions. O robô tenta 1 vez por dia, para no CAPTCHA sem contornar e mantém o site com os últimos dados bons (CSV de 2026, de 25/11/2026).
 

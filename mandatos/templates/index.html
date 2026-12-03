@@ -43,6 +43,14 @@
   <a class="mais" href="recentes.html">Ver as mais recentes da cidade</a>
 </section>
 
+{% if pedidos.lidos %}
+<section class="bloco" aria-labelledby="tit-bairro">
+  <h2 id="tit-bairro">Pedidos para o seu bairro</h2>
+  <p><a class="mais" href="busca.html">Buscar por bairro ou rua</a> · <a href="repetidos.html">Ruas com pedidos repetidos</a></p>
+  <p class="apoio">Por enquanto, só {{ pedidos.lidos|milhar }} de {{ pedidos.total|milhar }} pedidos têm ementa lida.</p>
+</section>
+{% endif %}
+
 <section class="bloco" aria-labelledby="tit-fichas">
   <h2 id="tit-fichas">Vereadores</h2>
   <p class="apoio">{{ fichas|length }} vereadores titulares da legislatura {{ legislatura }}, em ordem alfabética. Nas fichas contamos autoria e coautoria. O site não dá nota nem faz ranking.{% if tse.com_foto %} Fotos: <a href="{{ tse.dataset }}" rel="noopener">TSE, Eleições {{ tse.ano }}</a> (<a href="{{ tse.licenca_url }}" rel="noopener">{{ tse.licenca }}</a>).{% endif %}</p>

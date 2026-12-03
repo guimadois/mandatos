@@ -8,7 +8,7 @@
 
 <section class="bloco" id="fontes">
   <h2>De onde vêm os dados</h2>
-  <p>Dos <a href="{{ dados_abertos }}">Dados Abertos da Câmara de Vereadores de Joinville</a>, que publica arquivos para consulta livre. Um robô baixa esses arquivos uma vez por dia, confere se vieram completos e só então atualiza o site. Se algo vier estranho, o site continua com a última versão conferida.</p>
+  <p>Dos <a href="{{ dados_abertos }}">Dados Abertos da Câmara de Vereadores de Joinville</a>, que publica arquivos para consulta livre; a ementa vem da <a href="#classificacao">página oficial de cada proposição</a>. Um robô baixa esses arquivos uma vez por dia, confere se vieram completos e só então atualiza o site. Se algo vier estranho, o site continua com a última versão conferida.</p>
   <ul class="lista">
     {% if csv_vereadores %}<li>Vereadores: <a href="{{ csv_vereadores }}">{{ csv_vereadores.rsplit('/',1)[-1] }}</a></li>{% endif %}
     {% for u in csvs_documentos %}<li>Documentos: <a href="{{ u }}">{{ u.rsplit('/',1)[-1] }}</a></li>{% endfor %}
@@ -93,7 +93,24 @@
     </tbody>
   </table>
   </div>
-  <p class="apoio">Moções misturam homenagens com apoio, pesar e repúdio. Para separar, precisamos do resumo (ementa) de cada uma, que ainda não está nos dados abertos.</p>
+</section>
+
+<section class="bloco" id="classificacao">
+  <h2>Ementas e classificação automática</h2>
+  <p>A ementa é copiada da página oficial de cada proposição, sem corrigir nem resumir. Já lemos {{ com_ementa|milhar }} de {{ total_proposicoes|milhar }}. <strong>As contagens por bairro, rua, tema e tipo de moção valem só para essas e não representam a cidade toda.</strong></p>
+  <p>O robots.txt do site da Câmara proíbe robôs nessas páginas, e a Câmara não autorizou a leitura: foi decisão do autor. Lemos poucas por vez e paramos em qualquer bloqueio.</p>
+  <ul class="lista">
+    <li><strong>Bairro:</strong> o nome logo depois da palavra “bairro”, se for igual a um dos {{ pedidos.bairros|length }} da <a href="{{ bairros_fonte }}" rel="noopener">lista da Prefeitura</a> (sem diferenciar acentos). Sem isso, o pedido não entra em nenhum bairro.</li>
+    <li><strong>Rua:</strong> o nome escrito depois de “Rua”, “Avenida”, “Servidão”, “Estrada”, “Travessa” ou “Rodovia”. Listas como “ruas A e B” e nomes em minúsculas ficam de fora.</li>
+    <li><strong>Tema do pedido:</strong> o primeiro da tabela com alguma das expressões na ementa.</li>
+    <li><strong>Ruas com pedidos repetidos:</strong> dois ou mais pedidos com a mesma rua e o mesmo tema.</li>
+    <li><strong>Tipo de moção:</strong> o primeiro verbo em maiúsculas: {% for t in mocoes %}{{ t.nome|lower }} ({{ t.verbos|join(", ") }}){% if not loop.last %}; {% endif %}{% endfor %}.</li>
+  </ul>
+  <div class="tabela"><table class="regra">
+    <caption class="sr">Temas e expressões procuradas, na ordem em que valem</caption>
+    <thead><tr><th>Tema</th><th>Expressões na ementa</th></tr></thead>
+    <tbody>{% for t in regras_temas %}<tr><td>{{ t.nome }}</td><td>{{ t.expressoes|join(", ") }}</td></tr>{% endfor %}</tbody>
+  </table></div>
 </section>
 
 <section class="bloco" id="situacao">
@@ -109,8 +126,7 @@
 <section class="bloco" id="falta">
   <h2>O que ainda não está aqui</h2>
   <ul class="lista">
-    <li><strong>Resumo de cada proposição (ementa):</strong> não está nos dados abertos.</li>
-    <li><strong>Busca por bairro ou rua:</strong> depende da ementa.</li>
+    <li><strong>Ementa da maioria das proposições:</strong> não está nos dados abertos, e lemos as páginas oficiais aos poucos. A busca e as classificações só cobrem as já lidas.</li>
     <li><strong>Presença nas sessões e votos:</strong> a Câmara publica, mas ainda não nos dados abertos.</li>
   </ul>
 </section>

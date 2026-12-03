@@ -16,7 +16,7 @@ Visão e decisões: doc "Radar Joinville — a ideia do portal" (Claude Docs), s
 - O que for estimativa ou classificação automática aparece marcado como tal.
 
 ## Escopo atual (fase 1)
-- Só a legislatura 2025–2028. Proposições pelo CSV; ementa pelo HTML (`mandatos.ementas`), ainda não exibida no site.
+- Só a legislatura 2025–2028. Proposições pelo CSV; ementa pelo HTML (`mandatos.ementas`), exibida no site quando lida. Classificações em `mandatos/classificar.py`, sempre com aviso de cobertura parcial.
 - Presença e votos pelo HTML: ainda não implementados. Uso de IA para classificar: em aberto.
 - Nunca escrever o nome da marca direto em templates ou textos: usar `nome_site`, `marca` e `local` da config.
 

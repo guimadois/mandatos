@@ -1,4 +1,5 @@
 """Gera o site estático:  python -m mandatos.site  (lê dados/, escreve _site/)"""
+import json
 import shutil
 import sys
 from collections import Counter
@@ -8,7 +9,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image, ImageDraw, ImageFont
 
-from . import config, dados
+from . import classificar, config, dados, ementas
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "_site"
@@ -159,6 +160,30 @@ def iniciais(nome):
     return (partes[0][0] + (partes[-1][0] if len(partes) > 1 else "")).upper()
 
 
+def montar_pedidos(cronologica):
+    """Pedidos de melhoria com ementa lida: bairros, temas e ruas repetidas (#12, #13, #14, #16). Tudo alfabético."""
+    pedidos = [p for p in cronologica if p["categoria"] == "melhorias" and p.get("ementa")]
+    bairros = [{"nome": b, "slug": classificar.slug(b), "itens": [p for p in pedidos if b in p["bairros"]]}
+               for b in sorted(config.BAIRROS, key=dados.chave_alfabetica)]
+    temas = [{**t, "itens": [p for p in pedidos if p["tema"] == t["chave"]]}
+             for t in sorted(config.TEMAS, key=lambda t: dados.chave_alfabetica(t["nome"]))]
+    nome_tema = {t["chave"]: t["nome"] for t in config.TEMAS}
+    grupos = {}
+    for p in pedidos:
+        for r in p["ruas"] if p["tema"] else []:
+            grupos.setdefault((classificar.norm(r), p["tema"]), {"rua": r, "tema": nome_tema[p["tema"]], "itens": []})["itens"].append(p)
+    repetidos = []
+    for _, g in sorted(grupos.items(), key=lambda x: (x[0][0], dados.chave_alfabetica(x[1]["tema"]))):
+        if len(g["itens"]) > 1:
+            autores = sorted({a["nome"] for p in g["itens"] for a in p["autores"]}, key=dados.chave_alfabetica)
+            repetidos.append({**g, "autores": autores, "de": min(p["data"] for p in g["itens"]),
+                              "ate": max(p["data"] for p in g["itens"])})
+    return {"lidos": len(pedidos), "itens": pedidos, "bairros": bairros, "temas": temas, "repetidos": repetidos,
+            "sem_bairro": sum(1 for p in pedidos if not p["bairros"]),
+            "sem_tema": [p for p in pedidos if not p["tema"]],
+            "total": sum(1 for p in cronologica if p["categoria"] == "melhorias")}
+
+
 def montar_contexto(vereadores, proposicoes, meta, fotos=None, hoje=None):
     fotos = fotos or {}
     hoje = hoje or datetime.now(config.TZ).date()
@@ -198,6 +223,15 @@ def montar_contexto(vereadores, proposicoes, meta, fotos=None, hoje=None):
         "cidade": {"total": len(proposicoes), "categorias": cats_cidade, "composicao": composicao(cats_cidade),
                    "por_ano": [(a, por_ano[a]) for a in sorted(por_ano)]},
         "categorias": config.CATEGORIAS,
+        "pedidos": montar_pedidos(cronologica),
+        "mocoes": [{**t, "itens": [p for p in cronologica if p.get("tipo_mocao") == t["chave"]]}
+                   for t in config.TIPOS_MOCAO],
+        "mocoes_lidas": sum(1 for p in cronologica if p["categoria"] == "mocoes" and p.get("ementa")),
+        "mocoes_total": cont_cidade.get("mocoes", 0),
+        "com_ementa": sum(1 for p in cronologica if p.get("ementa")),
+        "nome_mocao": {t["chave"]: t["nome"] for t in config.TIPOS_MOCAO},
+        "regras_temas": config.TEMAS,
+        "bairros_fonte": config.BAIRROS_FONTE,
         "meta": meta,
         "anos": anos,
         "periodo": " e ".join(anos) if len(anos) <= 2 else f"{anos[0]} a {anos[-1]}",
@@ -226,6 +260,8 @@ def gerar(saida=SAIDA, pasta_dados=dados.PASTA_DADOS, hoje=None):
     vereadores, proposicoes, meta = dados.carregar(pasta_dados)
     if not vereadores or not proposicoes:
         raise SystemExit("dados/ vazio: rode antes  python -m mandatos.coletar")
+    lidas = ementas.carregar(pasta_dados)
+    proposicoes = {i: classificar.enriquecer(p, (lidas.get(i) or {}).get("ementa")) for i, p in proposicoes.items()}
     env = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"),
                       autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
     env.filters["data_br"] = data_br
@@ -271,6 +307,23 @@ def gerar(saida=SAIDA, pasta_dados=dados.PASTA_DADOS, hoje=None):
             paginado("grupo", aba["arquivo"][:-5], itens, "grupo.html", "../", c=c, abas=abas, aba=aba)
     # #2: mais recentes da cidade
     paginado("", "recentes", ctx["cronologica"][:RECENTES_MAX], "recentes.html", "")
+    # #12, #14, #16: busca, bairros e temas; #13: ruas repetidas; #15: tipos de moção
+    ped = ctx["pedidos"]
+    escreve("busca.html", "busca.html", "")
+    (saida / "busca.json").write_text(json.dumps([
+        {"t": f'{p["tipo"]} nº {p["numero"]}/{p["ano"]}', "u": p["url_origem"], "d": data_br(p["data"]),
+         "s": p["situacao"], "e": p["ementa"], "a": [a["nome"] for a in p["autores"]],
+         "b": p["bairros"], "r": p["ruas"]} for p in ped["itens"]], ensure_ascii=False), encoding="utf-8")
+    for b in ped["bairros"]:
+        paginado("bairro", b["slug"], b["itens"], "pedidos.html", "../", titulo=f'Pedidos para o bairro {b["nome"]}',
+                 voltar="../busca.html")
+    for t in [*ped["temas"], {"chave": "sem-tema", "nome": "tema não identificado", "itens": ped["sem_tema"]}]:
+        paginado("tema", t["chave"], t["itens"], "pedidos.html", "../", titulo=f'Pedidos: {t["nome"]}',
+                 voltar="../busca.html")
+    escreve("repetidos.html", "repetidos.html", "")
+    for t in ctx["mocoes"]:
+        paginado("mocao", t["chave"], t["itens"], "pedidos.html", "../", titulo=f'Moções: {t["nome"]}',
+                 voltar="../grupo/mocoes.html")
     escreve("como-funciona.html", "como_funciona.html", "")
     escreve("sobre.html", "sobre.html", "")
     for f in ctx["fichas"]:

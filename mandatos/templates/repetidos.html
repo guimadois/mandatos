@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Ruas com pedidos repetidos · {{ nome_site }}{% endblock %}
+{% block conteudo %}
+<section class="bloco">
+  <p class="apoio"><a href="busca.html">Busca</a> › Ruas com pedidos repetidos</p>
+  <h1>Ruas com pedidos repetidos</h1>
+  <div class="aviso"><p><strong>Pedido repetido não prova que a Prefeitura ignorou.</strong> Podem ser pontos diferentes da mesma rua.</p></div>
+  {% include "_aviso_parcial.html" %}
+  <p>Mesma rua e mesmo tema em dois ou mais pedidos, em ordem alfabética.</p>
+</section>
+{% for g in pedidos.repetidos %}
+<details class="bloco">
+  <summary><strong>{{ g.rua }}</strong> · {{ g.tema }} · <span class="num">{{ g["itens"]|length }} pedidos, {{ g.de|data_br }}{% if g.de != g.ate %} a {{ g.ate|data_br }}{% endif %}</span> · {{ g.autores|join(", ") }}</summary>
+  <ul class="props">{% for p in g["itens"] %}{% include "_proposicao.html" %}{% endfor %}</ul>
+</details>
+{% else %}<p>Nenhuma entre os pedidos já lidos.</p>{% endfor %}
+{% endblock %}
